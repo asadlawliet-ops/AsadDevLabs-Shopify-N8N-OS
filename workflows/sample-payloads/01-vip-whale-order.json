@@ -1,0 +1,31 @@
+{
+  "id": 9104200101,
+  "name": "#VB-1042",
+  "email": "claire.voss@maison-voss.example.com",
+  "total_price": "420.00",
+  "currency": "USD",
+  "tags": "vip, editorial-drop, skincare-ritual",
+  "customer": {
+    "first_name": "Claire",
+    "last_name": "Voss",
+    "orders_count": 4,
+    "default_address": {
+      "country": "United States",
+      "city": "New York"
+    }
+  },
+  "billing_address": {
+    "country_code": "US"
+  },
+  "shipping_address": {
+    "country_code": "US"
+  },
+  "line_items": [
+    {
+      "title": "Velour Botanical Night Elixir 50ml",
+      "quantity": 2,
+      "price": "210.00"
+    }
+  ],
+  "demo_mode": true
+}

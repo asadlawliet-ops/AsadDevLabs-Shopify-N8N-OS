@@ -1,0 +1,31 @@
+{
+  "id": 9104200102,
+  "name": "#VB-1043",
+  "email": "hannah.miller@example.com",
+  "total_price": "78.00",
+  "currency": "USD",
+  "tags": "first-order, online-store",
+  "customer": {
+    "first_name": "Hannah",
+    "last_name": "Miller",
+    "orders_count": 1,
+    "default_address": {
+      "country": "United Kingdom",
+      "city": "London"
+    }
+  },
+  "billing_address": {
+    "country_code": "GB"
+  },
+  "shipping_address": {
+    "country_code": "GB"
+  },
+  "line_items": [
+    {
+      "title": "Velour Barrier Recovery Mist 100ml",
+      "quantity": 1,
+      "price": "78.00"
+    }
+  ],
+  "demo_mode": true
+}

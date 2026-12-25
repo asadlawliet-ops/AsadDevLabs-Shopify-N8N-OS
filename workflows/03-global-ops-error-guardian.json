@@ -1,0 +1,270 @@
+{
+  "name": "AsadDevLabs — Global Ops Error Guardian",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "062597ba-2e17-404a-992a-5b089252c793",
+      "name": "Global Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "event-id",
+              "name": "event_id",
+              "value": "=err_{{ $json.execution?.id ?? $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "order-number",
+              "name": "order_number",
+              "value": "={{ $json.workflow?.name ?? \"unknown-workflow\" }}",
+              "type": "string"
+            },
+            {
+              "id": "customer-email",
+              "name": "customer_email",
+              "value": "ops-alert@example.com",
+              "type": "string"
+            },
+            {
+              "id": "customer-name",
+              "name": "customer_name",
+              "value": "Global Error Guardian",
+              "type": "string"
+            },
+            {
+              "id": "order-total",
+              "name": "order_total",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "tier",
+              "name": "tier",
+              "value": "INCIDENT_ALERT",
+              "type": "string"
+            },
+            {
+              "id": "crm-sync-status",
+              "name": "crm_sync_status",
+              "value": "ERROR_DEAD_LETTER",
+              "type": "string"
+            },
+            {
+              "id": "campaign-action",
+              "name": "campaign_action",
+              "value": "REPLAY_QUEUED",
+              "type": "string"
+            },
+            {
+              "id": "mcp-tool-called",
+              "name": "mcp_tool_called",
+              "value": "error_guardian",
+              "type": "string"
+            },
+            {
+              "id": "notes",
+              "name": "notes",
+              "value": "=Failed node: {{ $json.execution?.lastNodeExecuted ?? \"unknown\" }} | Error: {{ $json.execution?.error?.message ?? \"Unhandled error\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fec70ef1-86bb-499e-abdf-18231154709c",
+      "name": "Format Incident Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.event_id }}",
+            "order_number": "={{ $json.order_number }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "order_total": "={{ $json.order_total }}",
+            "tier": "={{ $json.tier }}",
+            "crm_sync_status": "={{ $json.crm_sync_status }}",
+            "campaign_action": "={{ $json.campaign_action }}",
+            "mcp_tool_called": "={{ $json.mcp_tool_called }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_number",
+              "displayName": "order_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_total",
+              "displayName": "order_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "crm_sync_status",
+              "displayName": "crm_sync_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_action",
+              "displayName": "campaign_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mcp_tool_called",
+              "displayName": "mcp_tool_called",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e62a7862-58d8-4cea-94b0-2d746fbfc5a1",
+      "name": "Log Dead-Letter Incident",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Global Ops Error Guardian\nAttached via `settings.errorWorkflow` to production commerce pipelines.\nCaptures unhandled failures and writes a dead-letter audit row to `commerce_ops_ledger` so Claude MCP playbooks can inspect and replay failed syncs.",
+        "height": 224,
+        "width": 608,
+        "color": 7
+      },
+      "id": "7664bc5e-f9b1-4bef-b99b-8a2ada927550",
+      "name": "Sticky Note 0bd1f5d2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -256
+      ]
+    }
+  ],
+  "connections": {
+    "Global Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Incident Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Incident Payload": {
+      "main": [
+        [
+          {
+            "node": "Log Dead-Letter Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

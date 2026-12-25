@@ -1,0 +1,15 @@
+{
+  "id": 9104200104,
+  "name": "#VB-1045",
+  "email": "",
+  "total_price": "0.00",
+  "currency": "USD",
+  "tags": "pos-draft, missing-contact",
+  "customer": {
+    "first_name": "Walk-In",
+    "last_name": "Guest",
+    "orders_count": 1
+  },
+  "line_items": [],
+  "demo_mode": true
+}

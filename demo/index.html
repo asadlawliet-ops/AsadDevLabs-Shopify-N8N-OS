@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AsadDevLabs — Connected Commerce OS (Shopify + Mail/CRM + MCP + n8n)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">AsadDevLabs <span class="brand-sep">/</span> Connected Commerce OS</div>
+          <div class="brand-sub">Shopify OS 2.0 · Next.js Mail+CRM MCP · Claude Copilot · n8n v2.49.9</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Showcase views">
+        <button class="tab active" type="button" data-tab="simulator" role="tab" aria-selected="true">Live Event Simulator</button>
+        <button class="tab" type="button" data-tab="architecture" role="tab" aria-selected="false">Why MCP + n8n</button>
+        <button class="tab" type="button" data-tab="blueprints" role="tab" aria-selected="false">Live n8n Workflows</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span>3 Workflows · 5/5 Verified</span>
+        <button class="theme-btn" id="themeToggle" type="button" data-theme-toggle aria-label="Toggle light and dark theme">Light Mode</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- TAB 1: LIVE EVENT SIMULATOR -->
+      <section class="view active" id="view-simulator" data-view="simulator">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Events Processed</div>
+            <div class="kpi-value" id="kpiProcessed">0</div>
+            <div class="kpi-meta">Zero dropped webhooks</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Duplicates Blocked</div>
+            <div class="kpi-value" id="kpiDupes">0</div>
+            <div class="kpi-meta">Data Table idempotency</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Deterministic Cost</div>
+            <div class="kpi-value">$0.00</div>
+            <div class="kpi-meta">HMAC + LTV + Dedup = 0 LLM tokens</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Last Latency</div>
+            <div class="kpi-value" id="kpiLatency">—</div>
+            <div class="kpi-meta">n8n Local Node 24 Engine</div>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <aside class="panel scenarios-panel">
+            <div class="panel-head">
+              <h2>1. Fire Shopify Webhook</h2>
+              <span class="badge-muted">orders/paid</span>
+            </div>
+            <p class="panel-hint">Click any event to trace HMAC verification, idempotency check, tier routing, and MCP JSON-RPC dispatch.</p>
+
+            <div class="scenario-list" id="scenarioList">
+              <button class="scenario-btn" type="button" data-scenario="vip">
+                <div class="scenario-top">
+                  <span class="scenario-title">VIP Whale Order</span>
+                  <span class="pill-tier tier-vip">$420.00</span>
+                </div>
+                <div class="scenario-desc">#VB-1042 · Claire Voss · 4th repeat order · B2B domain</div>
+              </button>
+
+              <button class="scenario-btn" type="button" data-scenario="standard">
+                <div class="scenario-top">
+                  <span class="scenario-title">Standard Buyer</span>
+                  <span class="pill-tier tier-standard">$78.00</span>
+                </div>
+                <div class="scenario-desc">#VB-1043 · Hannah Miller · 1st order · UK store</div>
+              </button>
+
+              <button class="scenario-btn" type="button" data-scenario="risk">
+                <div class="scenario-top">
+                  <span class="scenario-title">High-Risk Mismatch</span>
+                  <span class="pill-tier tier-risk">$680.00</span>
+                </div>
+                <div class="scenario-desc">#VB-1044 · Alex Chen · US billing / CA shipping</div>
+              </button>
+
+              <button class="scenario-btn" type="button" data-scenario="fallback">
+                <div class="scenario-top">
+                  <span class="scenario-title">Fallback Manual Audit</span>
+                  <span class="pill-tier tier-fallback">$0.00</span>
+                </div>
+                <div class="scenario-desc">#VB-1045 · Walk-In POS draft · Missing email</div>
+              </button>
+            </div>
+
+            <div class="scenario-footer">
+              <button class="replay-btn" id="replayBtn" type="button" data-replay disabled>Replay Last Event (Test Dedup)</button>
+              <button class="reset-btn" id="resetBtn" type="button" data-reset>Reset Ledger</button>
+            </div>
+          </aside>
+
+          <section class="panel flow-panel">
+            <div class="panel-head">
+              <h2>2. Live 4-Stage n8n Pipeline Trace</h2>
+              <span class="trace-badge" id="traceStatus">Waiting for Shopify event</span>
+            </div>
+
+            <div class="pipeline-track" id="pipelineTrack">
+              <div class="stage-card" data-stage="verify">
+                <div class="stage-step">STAGE 01 · PUSH TRIGGER</div>
+                <div class="stage-title">Verify &amp; Score Order</div>
+                <div class="stage-detail" id="stageVerifyDetail">Shopify Webhook → HMAC-SHA256 → LTV &amp; Risk Rules</div>
+              </div>
+
+              <div class="stage-arrow" aria-hidden="true">→</div>
+
+              <div class="stage-card" data-stage="dedup">
+                <div class="stage-step">STAGE 02 · IDEMPOTENCY</div>
+                <div class="stage-title">Check Duplicate Event</div>
+                <div class="stage-detail" id="stageDedupDetail">Lookup event_id in commerce_ops_ledger</div>
+              </div>
+
+              <div class="stage-arrow" aria-hidden="true">→</div>
+
+              <div class="stage-card" data-stage="route">
+                <div class="stage-step">STAGE 03 · CRM + MCP</div>
+                <div class="stage-title">Route Tier &amp; Sync CRM</div>
+                <div class="stage-detail" id="stageRouteDetail">4-Way Switch → Next.js Mail+CRM POST /api/mcp</div>
+              </div>
+
+              <div class="stage-arrow" aria-hidden="true">→</div>
+
+              <div class="stage-card" data-stage="audit">
+                <div class="stage-step">STAGE 04 · AUDIT + ACK</div>
+                <div class="stage-title">Write Audit &amp; Respond</div>
+                <div class="stage-detail" id="stageAuditDetail">Insert ledger row → Return 200 OK JSON telemetry</div>
+              </div>
+            </div>
+
+            <div class="inspector-grid">
+              <div class="code-box">
+                <div class="code-head">
+                  <span>Next.js Mail+CRM MCP Request (JSON-RPC 2.0)</span>
+                  <span class="mono-tag" id="mcpToolTag">POST /api/mcp</span>
+                </div>
+                <pre id="mcpPayloadOut">{
+  "status": "Click any Shopify event on the left to inspect the exact MCP JSON-RPC 2.0 payload dispatched by n8n."
+}</pre>
+              </div>
+
+              <div class="code-box">
+                <div class="code-head">
+                  <span>Webhook Response Telemetry (200 OK)</span>
+                  <span class="mono-tag" id="responseModeTag">demo_mode: true</span>
+                </div>
+                <pre id="webhookResponseOut">{
+  "ok": true,
+  "ready": "http://localhost:5678/webhook/shopify-order-ops"
+}</pre>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel ledger-panel">
+          <div class="panel-head">
+            <h2>3. Live Audit Ledger (<code>commerce_ops_ledger</code> — Queryable by Claude via n8n MCP Trigger)</h2>
+            <span class="badge-muted" id="ledgerCount">0 rows</span>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Order</th>
+                  <th>Buyer</th>
+                  <th>Total</th>
+                  <th>Tier</th>
+                  <th>CRM / MCP Status</th>
+                  <th>Campaign Action</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody">
+                <tr class="empty-row">
+                  <td colspan="7">No events recorded yet — click a Shopify webhook scenario above to watch n8n write an immutable audit row.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- TAB 2: WHY MCP + N8N -->
+      <section class="view" id="view-architecture" data-view="architecture">
+        <div class="arch-hero panel">
+          <div class="eyebrow">ARCHITECTURAL POSITIONING</div>
+          <h1>If Your CRM Already Connects to Claude via MCP, Why Still Add n8n?</h1>
+          <p class="lead">
+            <strong>MCP + Claude is Pull (on-demand intelligence).</strong>
+            <strong>n8n is Push (24/7 autonomous execution).</strong>
+            A Shopify brand with only MCP + Claude has a brilliant executive advisor who sits idle until someone types a prompt. Adding n8n connects the storefront, unified Mail+CRM, and AI copilot into a closed, zero-drop operational loop.
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="panel compare-card">
+            <div class="compare-tag tag-pull">PULL LAYER · ON-DEMAND BRAIN</div>
+            <h3>Claude / Antigravity + MCP</h3>
+            <ul class="clean-list">
+              <li>Initiated by a founder or operator typing a question in chat.</li>
+              <li>Best for ad-hoc analysis, writing custom VIP emails, and reviewing escalated edge cases.</li>
+              <li>Queries both the Next.js Mail+CRM app and n8n's audited ledger via <code>MCP Server Trigger</code>.</li>
+              <li>Cannot wake up at 3:14 AM for a Shopify webhook or sleep 48 hours between follow-ups.</li>
+            </ul>
+          </div>
+
+          <div class="panel compare-card highlight-card">
+            <div class="compare-tag tag-push">PUSH LAYER · 24/7 NERVOUS SYSTEM</div>
+            <h3>n8n Self-Hosted Engine</h3>
+            <ul class="clean-list">
+              <li>Listens to Shopify webhooks (<code>orders/paid</code>, <code>refunds/create</code>) 24/7 with zero human input.</li>
+              <li>Executes HMAC verification, idempotency dedup, and LTV math at <strong>$0 LLM token cost</strong>.</li>
+              <li>Syncs enriched buyers to the Next.js Mail+CRM app via Streamable HTTP MCP (<code>POST /api/mcp</code>).</li>
+              <li>Captures every unhandled exception via a published <strong>Global Error Guardian</strong> dead-letter table.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel stack-layers">
+          <div class="panel-head">
+            <h2>The Complete 4-Layer Client Commerce Stack (Built End-to-End by AsadDevLabs)</h2>
+          </div>
+          <div class="layer-grid">
+            <div class="layer-item">
+              <div class="layer-num">01</div>
+              <h4>Shopify OS 2.0 Theme</h4>
+              <p>Zero-bloat native Liquid storefront + Ajax Cart Drawer firing signed real-time commerce webhooks.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num">02</div>
+              <h4>n8n Ops Pipelines</h4>
+              <p>Deterministic verification, deduplication, Apify enrichment, 4-way routing, and Error Guardian recovery.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num">03</div>
+              <h4>Next.js Mail + CRM + Extension</h4>
+              <p>Unified multi-account inbox, CRM databases, jittered campaigns, and Streamable HTTP MCP server.</p>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num">04</div>
+              <h4>Claude / AI Copilot</h4>
+              <p>Reads audited n8n playbooks + CRM threads on demand to approve holds and draft founder replies.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LIVE N8N WORKFLOWS -->
+      <section class="view" id="view-blueprints" data-view="blueprints">
+        <div class="blueprint-grid">
+          <article class="panel blueprint-card">
+            <div class="blueprint-head">
+              <span class="badge-accent">WORKFLOW 01 · 20 NODES · 5 GROUPS</span>
+              <h3>Shopify → Mail/CRM MCP Ops Pipeline</h3>
+            </div>
+            <p class="panel-hint">Primary event-driven pipeline with HMAC validation, Data Table idempotency, 4-way Switch routing, live/demo MCP toggle, and structured JSON telemetry.</p>
+            <div class="shot-frame">
+              <img src="../preview/n8n-canvas-pipeline.png" alt="Live n8n Studio canvas showing the 5-group Shopify to Mail-CRM MCP Ops Pipeline" />
+            </div>
+          </article>
+
+          <article class="panel blueprint-card">
+            <div class="blueprint-head">
+              <span class="badge-accent">WORKFLOW 02 · MCP SERVER TRIGGER</span>
+              <h3>Claude MCP Commerce Playbooks</h3>
+            </div>
+            <p class="panel-hint">Bi-directional n8n MCP Server Trigger exposing ledger queries, failed-sync triage, and operator overrides directly back to Claude/Antigravity.</p>
+            <div class="shot-frame">
+              <img src="../preview/n8n-mcp-playbooks.png" alt="Live n8n Studio canvas showing the Claude MCP Commerce Playbooks Server Trigger" />
+            </div>
+          </article>
+
+          <article class="panel blueprint-card">
+            <div class="blueprint-head">
+              <span class="badge-accent">WORKFLOW 03 · ERROR GUARDIAN</span>
+              <h3>Global Ops Error Guardian</h3>
+            </div>
+            <p class="panel-hint">Published Error Trigger linked via settings.errorWorkflow that captures unhandled failures into commerce_ops_ledger as ERROR_DEAD_LETTER rows.</p>
+            <div class="shot-frame">
+              <img src="../preview/n8n-error-guardian.png" alt="Live n8n Studio canvas showing the Global Ops Error Guardian workflow" />
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

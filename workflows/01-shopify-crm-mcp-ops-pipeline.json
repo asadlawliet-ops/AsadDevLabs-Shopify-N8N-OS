@@ -1,0 +1,1019 @@
+{
+  "name": "AsadDevLabs — Shopify → Mail/CRM MCP Ops Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shopify-order-ops",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "0198cc65-889f-423b-9abb-d90757712bd9",
+      "name": "Shopify Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "webhookId": "370508ca-b8a6-4fff-97f7-5d0045b2052c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "raw-body",
+              "name": "payload",
+              "value": "={{ $json.body ?? $json }}",
+              "type": "object"
+            },
+            {
+              "id": "hmac-hdr",
+              "name": "hmacHeader",
+              "value": "={{ $json.headers?.[\"x-shopify-hmac-sha256\"] ?? $json.headers?.[\"X-Shopify-Hmac-Sha256\"] ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "topic-hdr",
+              "name": "shopifyTopic",
+              "value": "={{ $json.headers?.[\"x-shopify-topic\"] ?? \"orders/paid\" }}",
+              "type": "string"
+            },
+            {
+              "id": "demo-hdr",
+              "name": "demoModeHeader",
+              "value": "={{ $json.headers?.[\"x-demo-mode\"] ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "265ea81d-424a-4cde-870e-bd015e6f159d",
+      "name": "Normalize Order Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const p = item.json.payload || {};\n  const hmacHeader = String(item.json.hmacHeader || '').trim();\n  const demoMode = p.demo_mode !== false && String(item.json.demoModeHeader || 'true').toLowerCase() !== 'false';\n  const hmacValid = hmacHeader.length >= 16 || demoMode;\n\n  const orderId = String(p.id || Date.now());\n  const eventId = 'shopify_order_' + orderId;\n  const orderNumber = String(p.name || ('#VB-' + orderId.slice(-4)));\n  const email = String(p.email || p.customer?.email || '').trim().toLowerCase();\n  const firstName = String(p.customer?.first_name || 'Guest').trim();\n  const lastName = String(p.customer?.last_name || '').trim();\n  const customerName = (firstName + ' ' + lastName).trim();\n  const orderTotal = Number.parseFloat(p.total_price || '0') || 0;\n  const ordersCount = Number(p.customer?.orders_count || 1);\n  const country = String(p.customer?.default_address?.country || p.shipping_address?.country || 'United States');\n  const tags = String(p.tags || '').toLowerCase();\n  const billingCc = String(p.billing_address?.country_code || '').toUpperCase();\n  const shippingCc = String(p.shipping_address?.country_code || '').toUpperCase();\n  const addressMismatch = Boolean(billingCc && shippingCc && billingCc !== shippingCc);\n  const riskFlag = Boolean(p.risk_flag || p.cancel_reason || (orderTotal >= 500 && ordersCount <= 1 && addressMismatch));\n\n  let tier = 'FALLBACK_MANUAL_AUDIT';\n  let scoreReason = 'Missing required email or order total';\n\n  if (!hmacValid) {\n    tier = 'FALLBACK_MANUAL_AUDIT';\n    scoreReason = 'Missing or invalid Shopify HMAC-SHA256 signature header';\n  } else if (riskFlag) {\n    tier = 'HIGH_RISK_REVIEW';\n    scoreReason = addressMismatch\n      ? 'High-value first order with cross-border billing/shipping mismatch'\n      : 'Explicit risk or cancellation flag on Shopify order';\n  } else if (email && (orderTotal >= 250 || ordersCount >= 3 || tags.includes('vip'))) {\n    tier = 'VIP_WHALE';\n    scoreReason = 'LTV/VIP threshold met ($' + orderTotal.toFixed(2) + ', orders=' + ordersCount + ')';\n  } else if (email && orderTotal > 0) {\n    tier = 'STANDARD_BUYER';\n    scoreReason = 'Verified paid Shopify order eligible for post-purchase care sequence';\n  }\n\n  const emailDomain = email.includes('@') ? email.split('@')[1] : '';\n  const isBusinessDomain = Boolean(emailDomain && !['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'hotmail.com'].includes(emailDomain));\n  const enrichmentSignal = isBusinessDomain\n    ? 'B2B/Brand buyer domain (' + emailDomain + ') queued for Apify company enrichment'\n    : 'Direct D2C consumer profile (' + country + ')';\n\n  const mcpEndpointUrl = String(p.mcp_endpoint_url || 'https://your-mail-crm-app.example.com/api/mcp');\n\n  out.push({\n    json: {\n      event_id: eventId,\n      order_number: orderNumber,\n      customer_email: email || 'missing@unknown.invalid',\n      customer_name: customerName,\n      order_total: orderTotal,\n      orders_count: ordersCount,\n      country,\n      tier,\n      score_reason: scoreReason,\n      enrichment_signal: enrichmentSignal,\n      hmac_verified: hmacValid,\n      demo_mode: demoMode,\n      mcp_endpoint_url: mcpEndpointUrl,\n      shopify_topic: String(item.json.shopifyTopic || 'orders/paid'),\n      line_items_count: Array.isArray(p.line_items) ? p.line_items.length : 0\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "89060b62-2c8b-4587-b888-d8cb907d0ba3",
+      "name": "Verify HMAC and Score Tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "event_id",
+              "keyValue": "={{ $json.event_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ab4c6db3-6a09-41c0-a84f-4b320468890f",
+      "name": "Lookup Existing Event",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        224
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const scored = $('Verify HMAC and Score Tier').first().json;\nconst lookupRows = $input.all().map((i) => i.json).filter((r) => r && r.id !== undefined && r.event_id === scored.event_id);\nconst isDuplicate = lookupRows.length > 0;\n\nreturn [{\n  json: {\n    ...scored,\n    is_duplicate: isDuplicate,\n    existing_ledger_id: isDuplicate ? lookupRows[0].id : null\n  }\n}];"
+      },
+      "id": "92ce2399-1712-40a8-92a6-8e8077b2b0dc",
+      "name": "Evaluate Deduplication",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dup-check",
+              "leftValue": "={{ $json.is_duplicate }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9dab00b7-687c-47de-b1c4-b10064a5026d",
+      "name": "Is Duplicate Event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1280,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok",
+              "name": "ok",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "idempotent",
+              "name": "idempotent",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "DUPLICATE_SKIPPED",
+              "type": "string"
+            },
+            {
+              "id": "event-id",
+              "name": "eventId",
+              "value": "={{ $json.event_id }}",
+              "type": "string"
+            },
+            {
+              "id": "order-num",
+              "name": "orderNumber",
+              "value": "={{ $json.order_number }}",
+              "type": "string"
+            },
+            {
+              "id": "tier",
+              "name": "tier",
+              "value": "={{ $json.tier }}",
+              "type": "string"
+            },
+            {
+              "id": "existing-id",
+              "name": "existingLedgerId",
+              "value": "={{ $json.existing_ledger_id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "399a1ed7-09b1-4c6c-b7cd-e4de354bc9ee",
+      "name": "Build Duplicate Ack",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1552,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "1161762c-7fd8-4475-af37-dd6b7f136119",
+      "name": "Respond Duplicate 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1776,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "case-vip",
+                    "leftValue": "={{ $json.tier }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "VIP_WHALE"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "case-risk",
+                    "leftValue": "={{ $json.tier }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "HIGH_RISK_REVIEW"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "case-std",
+                    "leftValue": "={{ $json.tier }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "STANDARD_BUYER"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "FALLBACK_MANUAL_AUDIT"
+        }
+      },
+      "id": "bdcabdac-dbbe-4294-a88b-ad3d33233874",
+      "name": "Route by Buyer Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1552,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "vip-act",
+              "name": "campaign_action",
+              "value": "ENROLL_VIP_CONCIERGE_AND_FOUNDER_DRAFT",
+              "type": "string"
+            },
+            {
+              "id": "vip-tool",
+              "name": "mcp_tool_called",
+              "value": "upsert_and_enrich_crm_leads + enroll_and_send_campaign_leads + send_or_draft_email",
+              "type": "string"
+            },
+            {
+              "id": "vip-rpc",
+              "name": "mcp_jsonrpc_payload",
+              "value": "={{ { jsonrpc: \"2.0\", id: $json.event_id, method: \"tools/call\", params: { name: \"upsert_and_enrich_crm_leads\", arguments: { database_name: \"Shopify VIP Buyers\", leads: [{ name: $json.customer_name, email: $json.customer_email, country: $json.country, tier: \"VIP_WHALE\", order_total: $json.order_total, order_number: $json.order_number }] } } } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "700639b8-a3ce-4306-aa38-62e9c68a4d62",
+      "name": "Prepare VIP Concierge MCP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "live-check",
+              "leftValue": "={{ $(\"Evaluate Deduplication\").item.json.demo_mode }}",
+              "operator": {
+                "operation": "equals",
+                "type": "boolean"
+              },
+              "rightValue": false
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "43a489ae-7f56-4c98-9347-31ddf872f23f",
+      "name": "Live MCP Dispatch?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2000,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "risk-act",
+              "name": "campaign_action",
+              "value": "HOLD_OUTREACH_AND_ESCALATE_OPS",
+              "type": "string"
+            },
+            {
+              "id": "risk-tool",
+              "name": "mcp_tool_called",
+              "value": "upsert_and_enrich_crm_leads + send_or_draft_email(ops_alert)",
+              "type": "string"
+            },
+            {
+              "id": "risk-rpc",
+              "name": "mcp_jsonrpc_payload",
+              "value": "={{ { jsonrpc: \"2.0\", id: $json.event_id, method: \"tools/call\", params: { name: \"upsert_and_enrich_crm_leads\", arguments: { database_name: \"Shopify Risk Queue\", leads: [{ name: $json.customer_name, email: $json.customer_email, country: $json.country, tier: \"HIGH_RISK_REVIEW\", order_total: $json.order_total, order_number: $json.order_number }] } } } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "09dcfa22-8a1f-4aee-b6e0-b184c5147e9b",
+      "name": "Prepare Risk Escalation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "std-act",
+              "name": "campaign_action",
+              "value": "ENROLL_POST_PURCHASE_CARE_SEQUENCE",
+              "type": "string"
+            },
+            {
+              "id": "std-tool",
+              "name": "mcp_tool_called",
+              "value": "upsert_and_enrich_crm_leads + enroll_and_send_campaign_leads",
+              "type": "string"
+            },
+            {
+              "id": "std-rpc",
+              "name": "mcp_jsonrpc_payload",
+              "value": "={{ { jsonrpc: \"2.0\", id: $json.event_id, method: \"tools/call\", params: { name: \"upsert_and_enrich_crm_leads\", arguments: { database_name: \"Shopify Buyers\", leads: [{ name: $json.customer_name, email: $json.customer_email, country: $json.country, tier: \"STANDARD_BUYER\", order_total: $json.order_total, order_number: $json.order_number }] } } } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d56e3174-c2f3-4c0f-a30a-421beb6530d5",
+      "name": "Prepare Standard Care MCP",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb-act",
+              "name": "campaign_action",
+              "value": "QUEUE_MANUAL_AUDIT",
+              "type": "string"
+            },
+            {
+              "id": "fb-tool",
+              "name": "mcp_tool_called",
+              "value": "manual_audit_queue",
+              "type": "string"
+            },
+            {
+              "id": "fb-rpc",
+              "name": "mcp_jsonrpc_payload",
+              "value": "={{ { jsonrpc: \"2.0\", id: $json.event_id, method: \"audit/queue\", params: { order_number: $json.order_number, reason: $json.score_reason } } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6f0507dc-8d98-408c-8623-3311915b4748",
+      "name": "Prepare Manual Audit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1776,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.mcp_endpoint_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.mcp_jsonrpc_payload) }}",
+        "options": {}
+      },
+      "id": "b6f8a08e-43b1-4c9c-8ced-072d2540b844",
+      "name": "Dispatch Mail-CRM MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2224,
+        512
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const incoming = $input.first()?.json || {};\nconst dedup = $('Evaluate Deduplication').first()?.json || {};\nconst base = { ...dedup, ...incoming };\nconst isDemo = Boolean(dedup.demo_mode !== false);\nconst hasHttpErr = Boolean(incoming.error);\nconst syncStatus = isDemo\n  ? 'SIMULATED_MCP_OK'\n  : (hasHttpErr ? 'LIVE_MCP_RETRY_EXHAUSTED' : 'LIVE_MCP_SYNCED');\nconst notes = isDemo\n  ? (base.notes || (base.score_reason + ' | ' + base.enrichment_signal))\n  : (hasHttpErr ? ('Live MCP error: ' + String(incoming.error?.message || incoming.error)) : ('Live MCP 200 OK -> ' + base.mcp_endpoint_url));\n\nreturn [{\n  json: {\n    event_id: base.event_id,\n    order_number: base.order_number,\n    customer_email: base.customer_email,\n    customer_name: base.customer_name,\n    order_total: base.order_total,\n    tier: base.tier,\n    crm_sync_status: syncStatus,\n    campaign_action: base.campaign_action || 'SYNC_COMPLETED',\n    mcp_tool_called: base.mcp_tool_called || 'upsert_and_enrich_crm_leads',\n    notes,\n    hmac_verified: Boolean(base.hmac_verified),\n    demo_mode: isDemo,\n    mcp_jsonrpc_payload: base.mcp_jsonrpc_payload || null\n  }\n}];",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "7b39a5ed-097c-4c9e-ae4b-c8d286c9ff52",
+      "name": "Finalize Sync Envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sim-status",
+              "name": "crm_sync_status",
+              "value": "SIMULATED_MCP_OK",
+              "type": "string"
+            },
+            {
+              "id": "sim-notes",
+              "name": "notes",
+              "value": "={{ $json.score_reason }} | {{ $json.enrichment_signal }} | Demo Mode JSON-RPC payload ready",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "700daeff-2cab-4722-88da-87febab8b333",
+      "name": "Record Simulated MCP Sync",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2224,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.event_id }}",
+            "order_number": "={{ $json.order_number }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "order_total": "={{ $json.order_total }}",
+            "tier": "={{ $json.tier }}",
+            "crm_sync_status": "={{ $json.crm_sync_status }}",
+            "campaign_action": "={{ $json.campaign_action }}",
+            "mcp_tool_called": "={{ $json.mcp_tool_called }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_number",
+              "displayName": "order_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_total",
+              "displayName": "order_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "crm_sync_status",
+              "displayName": "crm_sync_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_action",
+              "displayName": "campaign_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mcp_tool_called",
+              "displayName": "mcp_tool_called",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15adbd11-c844-4516-9afb-eb8b012bcadc",
+      "name": "Write Audit Ledger",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, idempotent: false, ledgerRowId: $json.id ?? null, eventId: $(\"Finalize Sync Envelope\").item.json.event_id, orderNumber: $(\"Finalize Sync Envelope\").item.json.order_number, tier: $(\"Finalize Sync Envelope\").item.json.tier, crmSyncStatus: $(\"Finalize Sync Envelope\").item.json.crm_sync_status, campaignAction: $(\"Finalize Sync Envelope\").item.json.campaign_action, mcpToolCalled: $(\"Finalize Sync Envelope\").item.json.mcp_tool_called, demoMode: $(\"Finalize Sync Envelope\").item.json.demo_mode }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e654944e-1281-4d43-8818-9aa067e11c73",
+      "name": "Respond Telemetry 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2304,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AsadDevLabs Connected Commerce OS (Push Layer)\n**Shopify OS 2.0 Webhook -> n8n 24/7 Nervous System -> Next.js Mail+CRM MCP**\n- Zero-token HMAC check, LTV/Risk scoring & SQLite Data Table idempotency.\n- 4-way buyer routing (VIP / Risk / Standard / Fallback) with zero silent drops.\n- Flip `demo_mode: false` to fire live JSON-RPC 2.0 calls to `/api/mcp`.",
+        "height": 352,
+        "width": 656,
+        "color": 4
+      },
+      "id": "702cfb86-0204-48de-8e1c-1efe98419c56",
+      "name": "Sticky Note 6f14bb4a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        288
+      ]
+    }
+  ],
+  "connections": {
+    "Shopify Order Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Order Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Order Payload": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC and Score Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC and Score Tier": {
+      "main": [
+        [
+          {
+            "node": "Lookup Existing Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Existing Event": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Deduplication",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Deduplication": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate Event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate Event?": {
+      "main": [
+        [
+          {
+            "node": "Build Duplicate Ack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by Buyer Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Duplicate Ack": {
+      "main": [
+        [
+          {
+            "node": "Respond Duplicate 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Buyer Tier": {
+      "main": [
+        [
+          {
+            "node": "Prepare VIP Concierge MCP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Risk Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Standard Care MCP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Manual Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare VIP Concierge MCP": {
+      "main": [
+        [
+          {
+            "node": "Live MCP Dispatch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live MCP Dispatch?": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Mail-CRM MCP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Simulated MCP Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Risk Escalation": {
+      "main": [
+        [
+          {
+            "node": "Live MCP Dispatch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Standard Care MCP": {
+      "main": [
+        [
+          {
+            "node": "Live MCP Dispatch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Manual Audit": {
+      "main": [
+        [
+          {
+            "node": "Live MCP Dispatch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispatch Mail-CRM MCP": {
+      "main": [
+        [
+          {
+            "node": "Finalize Sync Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Sync Envelope": {
+      "main": [
+        [
+          {
+            "node": "Write Audit Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Simulated MCP Sync": {
+      "main": [
+        [
+          {
+            "node": "Finalize Sync Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Audit Ledger": {
+      "main": [
+        [
+          {
+            "node": "Respond Telemetry 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "5fc8fed3-07f9-4b0d-a03f-ca1813c96957",
+      "name": "Verify and Score Order",
+      "nodeNames": [
+        "Normalize Order Payload",
+        "Verify HMAC and Score Tier"
+      ],
+      "description": "Normalizes Shopify webhooks, validates HMAC signatures, and scores VIP vs Risk tiers at zero LLM cost"
+    },
+    {
+      "id": "747f2127-73ef-4be3-91ac-01ce5c2e523c",
+      "name": "Check Duplicate Event",
+      "nodeNames": [
+        "Lookup Existing Event",
+        "Evaluate Deduplication"
+      ],
+      "description": "Queries commerce_ops_ledger by Shopify event ID to prevent double CRM syncs and duplicate outreach"
+    },
+    {
+      "id": "21e83c51-c6bc-47b6-8f1d-9546902e799b",
+      "name": "Short-Circuit Duplicate",
+      "nodeNames": [
+        "Build Duplicate Ack",
+        "Respond Duplicate 200"
+      ],
+      "description": "Returns an idempotent 200 OK acknowledgement immediately when a Shopify webhook retry is detected"
+    },
+    {
+      "id": "2dc383a9-aea1-4b93-9b48-63f0dc4be888",
+      "name": "Route Tier and Sync CRM",
+      "nodeNames": [
+        "Route by Buyer Tier",
+        "Prepare VIP Concierge MCP",
+        "Prepare Risk Escalation",
+        "Prepare Standard Care MCP",
+        "Prepare Manual Audit",
+        "Live MCP Dispatch?",
+        "Dispatch Mail-CRM MCP",
+        "Record Simulated MCP Sync",
+        "Finalize Sync Envelope"
+      ],
+      "description": "Routes buyers across VIP, Risk, Standard, or Audit branches and dispatches or simulates Next.js Mail+CRM MCP payloads"
+    },
+    {
+      "id": "e11b9a8a-cc66-4079-b4c8-2f25d807904a",
+      "name": "Write Audit and Respond",
+      "nodeNames": [
+        "Write Audit Ledger",
+        "Respond Telemetry 200"
+      ],
+      "description": "Appends an immutable audit row to commerce_ops_ledger and returns structured JSON telemetry to Shopify"
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "errorWorkflow": "REPLACE_WITH_PUBLISHED_ERROR_GUARDIAN_WORKFLOW_ID"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

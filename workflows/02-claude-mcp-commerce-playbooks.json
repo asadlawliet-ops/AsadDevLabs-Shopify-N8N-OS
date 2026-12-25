@@ -1,0 +1,267 @@
+{
+  "name": "AsadDevLabs — Claude MCP Commerce Playbooks",
+  "nodes": [
+    {
+      "id": "ba040224-168d-40ed-a215-e72f52ddbd7b",
+      "name": "Claude MCP Playbook Server",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        64,
+        112
+      ],
+      "parameters": {
+        "authentication": "none",
+        "path": "commerce-ops-playbooks",
+        "instructions": "Connected Commerce OS playbooks exposed by n8n to Claude/Antigravity. Query audited Shopify order syncs, inspect ERROR_DEAD_LETTER failures, and record operator-approved overrides without raw webhook mutations."
+      },
+      "webhookId": "ea92698c-69de-4376-83fe-5152d4f52de0"
+    },
+    {
+      "id": "231a993c-a970-4bf0-8118-7425b143530d",
+      "name": "Query Commerce Ops Ledger",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        336
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "returnAll": false,
+        "limit": 50,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      }
+    },
+    {
+      "id": "b2239a64-84b7-48f7-8767-d5fa22824688",
+      "name": "Find Failed Sync Incidents",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        336
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "crm_sync_status",
+              "condition": "eq",
+              "keyValue": "ERROR_DEAD_LETTER"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 25
+      }
+    },
+    {
+      "id": "2efd14f0-d953-4d7e-9258-a358e3435003",
+      "name": "Record Claude Ops Action",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        336
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "commerce_ops_ledger",
+          "cachedResultName": "commerce_ops_ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('event_id', 'Unique audit event ID such as claude_review_1042') }}",
+            "order_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_number', 'Shopify order number e.g. #VB-1042') }}",
+            "customer_email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_email', 'Customer email address') }}",
+            "customer_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', 'Customer full name') }}",
+            "order_total": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_total', 'Order total amount in USD', 'number') }}",
+            "tier": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tier', 'Action tier e.g. CLAUDE_OVERRIDE or VIP_APPROVED') }}",
+            "crm_sync_status": "MCP_PLAYBOOK_LOGGED",
+            "campaign_action": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('campaign_action', 'Follow-up campaign action approved by operator') }}",
+            "mcp_tool_called": "claude_mcp_playbook",
+            "notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notes', 'Reason or decision note from Claude copilot') }}"
+          },
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_number",
+              "displayName": "order_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "order_total",
+              "displayName": "order_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "crm_sync_status",
+              "displayName": "crm_sync_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign_action",
+              "displayName": "campaign_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mcp_tool_called",
+              "displayName": "mcp_tool_called",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "20025597-0c56-44ae-b27c-bf0bc026b80f",
+      "name": "Sticky Note c0037828",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        16
+      ],
+      "parameters": {
+        "content": "## Bi-Directional MCP Loop (Pull)\nExposes deterministic n8n commerce playbooks back to Claude or Antigravity via MCP.\n- **Query Commerce Ops Ledger**: Inspect recent VIP, Standard, and High-Risk orders.\n- **Find Failed Sync Incidents**: Pull dead-letter rows logged by Global Error Guardian.\n- **Record Claude Ops Action**: Log human-approved overrides cleanly.",
+        "color": 5,
+        "width": 400,
+        "height": 432
+      }
+    }
+  ],
+  "connections": {
+    "Query Commerce Ops Ledger": {
+      "ai_tool": [
+        [
+          {
+            "node": "Claude MCP Playbook Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Failed Sync Incidents": {
+      "ai_tool": [
+        [
+          {
+            "node": "Claude MCP Playbook Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Claude Ops Action": {
+      "ai_tool": [
+        [
+          {
+            "node": "Claude MCP Playbook Server",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
