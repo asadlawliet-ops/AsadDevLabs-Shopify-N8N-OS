@@ -29,20 +29,24 @@
         </div>
       </div>
 
-      <md-tabs id="mainTabs" class="m3-tabs" aria-label="Showcase sections">
-        <md-primary-tab id="tab-simulator" data-tab="simulator" active>
-          <span class="material-symbols-rounded" slot="icon">bolt</span>
-          Event Simulator
-        </md-primary-tab>
-        <md-primary-tab id="tab-architecture" data-tab="architecture">
-          <span class="material-symbols-rounded" slot="icon">compare_arrows</span>
-          Why MCP + n8n
-        </md-primary-tab>
-        <md-primary-tab id="tab-blueprints" data-tab="blueprints">
-          <span class="material-symbols-rounded" slot="icon">account_tree</span>
-          Real n8n Workflows
-        </md-primary-tab>
-      </md-tabs>
+      <!-- Official Material Design 3 Single-Select Segmented Button -->
+      <div class="m3-segmented" id="mainTabs" role="tablist" aria-label="Showcase views">
+        <button class="m3-seg-btn active" type="button" data-tab="simulator" role="tab" aria-selected="true">
+          <md-ripple></md-ripple>
+          <span class="material-symbols-rounded m3-seg-icon">bolt</span>
+          <span>Event Simulator</span>
+        </button>
+        <button class="m3-seg-btn" type="button" data-tab="architecture" role="tab" aria-selected="false">
+          <md-ripple></md-ripple>
+          <span class="material-symbols-rounded m3-seg-icon">compare_arrows</span>
+          <span>Why MCP + n8n</span>
+        </button>
+        <button class="m3-seg-btn" type="button" data-tab="blueprints" role="tab" aria-selected="false">
+          <md-ripple></md-ripple>
+          <span class="material-symbols-rounded m3-seg-icon">account_tree</span>
+          <span>Real n8n Workflows</span>
+        </button>
+      </div>
 
       <div class="m3-bar-actions">
         <md-assist-chip label="3 Workflows · 5/5 Verified" class="m3-status-chip">

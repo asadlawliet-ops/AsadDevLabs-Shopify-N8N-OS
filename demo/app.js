@@ -327,12 +327,17 @@ el.resetBtn.addEventListener('click', () => {
   renderLedger();
 });
 
-const TAB_KEYS = ['simulator', 'architecture', 'blueprints'];
-el.mainTabs.addEventListener('change', (ev) => {
-  const idx = ev.target.activeTabIndex;
-  const target = TAB_KEYS[idx] || 'simulator';
-  document.querySelectorAll('.m3-view').forEach((v) => {
-    v.classList.toggle('active', v.dataset.view === target);
+document.querySelectorAll('.m3-seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab || 'simulator';
+    document.querySelectorAll('.m3-seg-btn').forEach((b) => {
+      const on = b.dataset.tab === target;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.m3-view').forEach((v) => {
+      v.classList.toggle('active', v.dataset.view === target);
+    });
   });
 });
 
