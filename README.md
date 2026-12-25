@@ -6,11 +6,11 @@
 
 Built and maintained by **[AsadDevLabs](https://www.asaddevlabs.site/)** · MIT License
 
-![n8n](https://img.shields.io/badge/n8n-v2.49.9-F14F16)
-![Shopify OS 2.0](https://img.shields.io/badge/Shopify-OS%202.0%20Webhooks-141414)
-![MCP](https://img.shields.io/badge/Protocol-MCP%20JSON--RPC%202.0-F14F16)
-![Material Design 3](https://img.shields.io/badge/UI-Material%20Design%203-141414)
-![License](https://img.shields.io/badge/license-MIT-141414)
+![n8n](https://img.shields.io/badge/n8n-v2.49.9-DE9763)
+![Shopify OS 2.0](https://img.shields.io/badge/Shopify-OS%202.0%20Webhooks-0E0E0E)
+![MCP](https://img.shields.io/badge/Protocol-MCP%20JSON--RPC%202.0-7E4D2D)
+![Material Design 3](https://img.shields.io/badge/UI-Material%20Design%203-0E0E0E)
+![License](https://img.shields.io/badge/license-MIT-0E0E0E)
 
 **[Live Interactive Material 3 Simulator →](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** · **[AsadDevLabs](https://www.asaddevlabs.site/)**
 
@@ -22,7 +22,7 @@ Built and maintained by **[AsadDevLabs](https://www.asaddevlabs.site/)** · MIT 
 
 ![Interactive Material Design 3 walkthrough](preview/demo.gif)
 
-> **Try it live:** Open the **[Interactive GitHub Pages Simulator](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** built with Google's official `@material/web` v2.5.0 Web Components & M3 tonal tokens seeded from `#F14F16` (Dark & Light schemes), or import the 3 `.json` workflows into any local, Docker, or Cloud n8n instance and run `node scripts/simulate-webhooks.mjs`.
+> **Try it live:** Open the **[Interactive GitHub Pages Simulator](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** built with Google's official `@material/web` v2.5.0 Web Components & AsadDevLabs' Swiss-Bauhaus Obsidian/Sandstone (`#0E0E0E` / `#DE9763` / `#7E4D2D` / `#FFFBF0`) palette, or import the 3 `.json` workflows into any local, Docker, or Cloud n8n instance and run `node scripts/simulate-webhooks.mjs`.
 
 ---
 
@@ -40,7 +40,7 @@ Built and maintained by **[AsadDevLabs](https://www.asaddevlabs.site/)** · MIT 
 
 ### 3. Material Design 3 Interactive Simulator — Dark & Light Schemes
 
-| Material Design 3 — Dark Scheme (`#F14F16` Seed) | Material Design 3 — Light Scheme (`#F14F16` Seed) |
+| Material Design 3 — Dark Obsidian (`#0E0E0E` / `#DE9763`) | Material Design 3 — Warm Alabaster Light (`#F7F3EA` / `#7E4D2D`) |
 | :---: | :---: |
 | ![Material 3 Simulator Dark Mode](preview/simulator-dark.png) | ![Material 3 Simulator Light Mode](preview/simulator-light.png) |
 

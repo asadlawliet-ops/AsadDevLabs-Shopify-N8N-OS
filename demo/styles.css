@@ -1,113 +1,134 @@
 /* ==========================================================================
-   Google Material Design 3 (M3) Tonal Color System
-   Seed Color: #F14F16 (AsadDevLabs Brand Burnt Orange)
+   Google Material Design 3 (M3) + AsadDevLabs Official Swiss-Bauhaus Palette
+   Extracted pixel-exact from official brand specification:
+   - Obsidian Ground:   #0E0E0E
+   - Sandstone Primary: #DE9763
+   - Burnt Copper:      #D06328
+   - Espresso Umber:    #7E4D2D
+   - Warm Alabaster:    #FFFBF0
    ========================================================================== */
 :root,
 html[data-theme="dark"] {
-  --brand-accent: #f14f16;
-  --md-sys-color-primary: #ffb59c;
-  --md-sys-color-on-primary: #5d1900;
-  --md-sys-color-primary-container: #822804;
-  --md-sys-color-on-primary-container: #ffdbd0;
-  --md-sys-color-secondary: #e7bdb0;
-  --md-sys-color-on-secondary: #442a21;
-  --md-sys-color-secondary-container: #5d4036;
-  --md-sys-color-on-secondary-container: #ffdbd0;
-  --md-sys-color-tertiary: #d7c68d;
-  --md-sys-color-on-tertiary: #3a3005;
-  --md-sys-color-tertiary-container: #524619;
-  --md-sys-color-on-tertiary-container: #f4e2a7;
-  --md-sys-color-error: #ffb4ab;
-  --md-sys-color-on-error: #690005;
-  --md-sys-color-error-container: #93000a;
-  --md-sys-color-on-error-container: #ffdad6;
+  --brand-sandstone: #de9763;
+  --brand-copper: #d06328;
+  --brand-umber: #7e4d2d;
+  --brand-cream: #fffbf0;
+  --brand-obsidian: #0e0e0e;
 
-  --md-sys-color-surface: #1a110e;
-  --md-sys-color-surface-dim: #1a110e;
-  --md-sys-color-surface-container-lowest: #140c0a;
-  --md-sys-color-surface-container-low: #231916;
-  --md-sys-color-surface-container: #271d1a;
-  --md-sys-color-surface-container-high: #322824;
-  --md-sys-color-surface-container-highest: #3e322e;
-  --md-sys-color-on-surface: #f1dfd9;
-  --md-sys-color-on-surface-variant: #d8c2ba;
-  --md-sys-color-outline: #a08d86;
-  --md-sys-color-outline-variant: #53433e;
+  --md-sys-color-primary: #de9763;
+  --md-sys-color-on-primary: #140d08;
+  --md-sys-color-primary-container: #382518;
+  --md-sys-color-on-primary-container: #fffbf0;
+  --md-sys-color-secondary: #c9a68a;
+  --md-sys-color-on-secondary: #22160d;
+  --md-sys-color-secondary-container: #2b231d;
+  --md-sys-color-on-secondary-container: #f2eee6;
+  --md-sys-color-tertiary: #d06328;
+  --md-sys-color-on-tertiary: #fffbf0;
+  --md-sys-color-error: #e88b7c;
+  --md-sys-color-error-container: #451c17;
 
-  --status-ok: #7bdc9b;
-  --status-ok-bg: rgba(123, 220, 155, 0.14);
-  --status-warn: #f4d078;
-  --status-warn-bg: rgba(244, 208, 120, 0.14);
-  --status-risk: #ffb4ab;
-  --status-risk-bg: rgba(255, 180, 171, 0.16);
+  /* Pure Neutral Obsidian M3 Surface Elevation Ladder */
+  --md-sys-color-surface: #0e0e0e;
+  --md-sys-color-surface-dim: #0a0a0a;
+  --md-sys-color-surface-container-lowest: #090908;
+  --md-sys-color-surface-container-low: #141413;
+  --md-sys-color-surface-container: #181816;
+  --md-sys-color-surface-container-high: #21201d;
+  --md-sys-color-surface-container-highest: #2c2b27;
+  --md-sys-color-on-surface: #fffbf0;
+  --md-sys-color-on-surface-variant: #b3aba0;
+  --md-sys-color-outline: #58544c;
+  --md-sys-color-outline-variant: #2c2b27;
+
+  --status-ok: #78c896;
+  --status-ok-bg: rgba(120, 200, 150, 0.13);
+  --status-warn: #de9763;
+  --status-warn-bg: rgba(222, 151, 99, 0.16);
+  --status-risk: #e88b7c;
+  --status-risk-bg: rgba(232, 139, 124, 0.15);
 
   /* @material/web component tokens */
   --md-ref-typeface-brand: "Roboto", system-ui, -apple-system, sans-serif;
   --md-ref-typeface-plain: "Roboto", system-ui, -apple-system, sans-serif;
-  --md-filled-button-container-color: #f14f16;
-  --md-filled-button-label-text-color: #ffffff;
-  --md-filled-button-icon-color: #ffffff;
-  --md-filled-button-hover-label-text-color: #ffffff;
-  --md-filled-button-pressed-label-text-color: #ffffff;
-  --md-outlined-button-outline-color: var(--md-sys-color-outline);
-  --md-outlined-button-label-text-color: var(--md-sys-color-primary);
+  --md-filled-button-container-color: #de9763;
+  --md-filled-button-label-text-color: #0e0e0e;
+  --md-filled-button-icon-color: #0e0e0e;
+  --md-filled-button-hover-label-text-color: #0e0e0e;
+  --md-filled-button-pressed-label-text-color: #0e0e0e;
+  --md-filled-button-disabled-container-color: rgba(255, 251, 240, 0.1);
+  --md-filled-button-disabled-label-text-color: rgba(255, 251, 240, 0.36);
+  --md-outlined-button-outline-color: #4a463f;
+  --md-outlined-button-label-text-color: #f2eee6;
   --md-primary-tab-container-color: transparent;
-  --md-primary-tab-active-indicator-color: #f14f16;
-  --md-primary-tab-active-label-text-color: #ffb59c;
-  --md-primary-tab-active-icon-color: #f14f16;
-  --md-primary-tab-inactive-label-text-color: var(--md-sys-color-on-surface-variant);
-  --md-primary-tab-inactive-icon-color: var(--md-sys-color-on-surface-variant);
-  --md-assist-chip-outline-color: var(--md-sys-color-outline-variant);
-  --md-assist-chip-label-text-color: var(--md-sys-color-on-surface);
-  --md-switch-selected-track-color: #f14f16;
-  --md-switch-selected-handle-color: #ffffff;
-  --md-switch-unselected-track-color: var(--md-sys-color-surface-container-highest);
-  --md-switch-unselected-outline-color: var(--md-sys-color-outline);
-  --md-divider-color: var(--md-sys-color-outline-variant);
+  --md-primary-tab-active-indicator-color: #de9763;
+  --md-primary-tab-active-label-text-color: #fffbf0;
+  --md-primary-tab-active-icon-color: #de9763;
+  --md-primary-tab-inactive-label-text-color: #9e968b;
+  --md-primary-tab-inactive-icon-color: #8c857b;
+  --md-assist-chip-outline-color: #2e2c28;
+  --md-assist-chip-label-text-color: #f2eee6;
+  --md-switch-selected-track-color: #7e4d2d;
+  --md-switch-selected-handle-color: #fffbf0;
+  --md-switch-unselected-track-color: #2a2925;
+  --md-switch-unselected-outline-color: #58544c;
+  --md-divider-color: #262521;
 }
 
 html[data-theme="light"] {
-  --brand-accent: #f14f16;
-  --md-sys-color-primary: #b03500;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #ffdbd0;
-  --md-sys-color-on-primary-container: #3b0d00;
-  --md-sys-color-secondary: #77574c;
-  --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #ffdbd0;
-  --md-sys-color-on-secondary-container: #2c160e;
-  --md-sys-color-tertiary: #6a5e2f;
-  --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #f4e2a7;
-  --md-sys-color-on-tertiary-container: #221b00;
-  --md-sys-color-error: #ba1a1a;
-  --md-sys-color-on-error: #ffffff;
-  --md-sys-color-error-container: #ffdad6;
-  --md-sys-color-on-error-container: #410002;
+  --brand-sandstone: #b8703b;
+  --brand-copper: #9f4b1d;
+  --brand-umber: #7e4d2d;
+  --brand-cream: #fffbf0;
+  --brand-obsidian: #0e0e0e;
 
-  --md-sys-color-surface: #fff8f6;
-  --md-sys-color-surface-dim: #e8d6d0;
-  --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #fff1ec;
-  --md-sys-color-surface-container: #fceae4;
-  --md-sys-color-surface-container-high: #f6e4de;
-  --md-sys-color-surface-container-highest: #f0dfd8;
-  --md-sys-color-on-surface: #231916;
-  --md-sys-color-on-surface-variant: #53433e;
-  --md-sys-color-outline: #85736d;
-  --md-sys-color-outline-variant: #d8c2ba;
+  --md-sys-color-primary: #7e4d2d;
+  --md-sys-color-on-primary: #fffbf0;
+  --md-sys-color-primary-container: #f3e2d3;
+  --md-sys-color-on-primary-container: #2a170a;
+  --md-sys-color-secondary: #685548;
+  --md-sys-color-on-secondary: #fffbf0;
+  --md-sys-color-secondary-container: #efe7dc;
+  --md-sys-color-on-secondary-container: #1f1914;
+  --md-sys-color-tertiary: #b8703b;
 
-  --status-ok: #146c2e;
-  --status-ok-bg: rgba(20, 108, 46, 0.12);
-  --status-warn: #8c5000;
-  --status-warn-bg: rgba(140, 80, 0, 0.12);
-  --status-risk: #ba1a1a;
-  --status-risk-bg: rgba(186, 26, 26, 0.11);
+  /* Warm Alabaster Swiss Editorial Light Surfaces */
+  --md-sys-color-surface: #f7f3ea;
+  --md-sys-color-surface-dim: #ebe5d9;
+  --md-sys-color-surface-container-lowest: #fffdf8;
+  --md-sys-color-surface-container-low: #fffbf0;
+  --md-sys-color-surface-container: #f2ede2;
+  --md-sys-color-surface-container-high: #ebe4d7;
+  --md-sys-color-surface-container-highest: #e2d9c9;
+  --md-sys-color-on-surface: #0e0e0e;
+  --md-sys-color-on-surface-variant: #595248;
+  --md-sys-color-outline: #8d8478;
+  --md-sys-color-outline-variant: #d9d0c1;
 
-  --md-filled-button-container-color: #f14f16;
-  --md-filled-button-label-text-color: #ffffff;
-  --md-primary-tab-active-label-text-color: #b03500;
-  --md-primary-tab-active-icon-color: #f14f16;
+  --status-ok: #1d6b3b;
+  --status-ok-bg: rgba(29, 107, 59, 0.11);
+  --status-warn: #8c5522;
+  --status-warn-bg: rgba(140, 85, 34, 0.12);
+  --status-risk: #a63426;
+  --status-risk-bg: rgba(166, 52, 38, 0.11);
+
+  --md-filled-button-container-color: #0e0e0e;
+  --md-filled-button-label-text-color: #fffbf0;
+  --md-filled-button-icon-color: #de9763;
+  --md-filled-button-hover-label-text-color: #fffbf0;
+  --md-filled-button-pressed-label-text-color: #fffbf0;
+  --md-outlined-button-outline-color: #b7ad9e;
+  --md-outlined-button-label-text-color: #0e0e0e;
+  --md-primary-tab-active-indicator-color: #7e4d2d;
+  --md-primary-tab-active-label-text-color: #0e0e0e;
+  --md-primary-tab-active-icon-color: #7e4d2d;
+  --md-primary-tab-inactive-label-text-color: #625a50;
+  --md-primary-tab-inactive-icon-color: #776f64;
+  --md-assist-chip-outline-color: #d4cab9;
+  --md-assist-chip-label-text-color: #0e0e0e;
+  --md-switch-selected-track-color: #7e4d2d;
+  --md-switch-selected-handle-color: #fffbf0;
+  --md-divider-color: #dcd3c4;
 }
 
 * {
@@ -149,7 +170,7 @@ body {
   padding: 8px 16px;
   background: var(--md-sys-color-surface-container);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 28px;
+  border-radius: 24px;
   margin-bottom: 14px;
   flex-wrap: nowrap;
 }
@@ -160,23 +181,26 @@ body {
   gap: 12px;
 }
 
-.m3-brand-mark {
+.m3-brand-logo {
   width: 40px;
   height: 40px;
-  border-radius: 14px;
-  background: var(--brand-accent);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
   flex-shrink: 0;
+  display: block;
+  background: #0e0e0c;
 }
 
-.m3-brand-mark .material-symbols-rounded {
-  font-size: 22px;
+.m3-brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .m3-slash {
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
   margin: 0 3px;
 }
 
@@ -185,7 +209,7 @@ body {
   min-width: 340px;
   flex-shrink: 0;
   background: var(--md-sys-color-surface-container-low);
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--md-sys-color-outline-variant);
 }
@@ -214,21 +238,26 @@ body {
   padding: 4px 12px 4px 10px;
   border-radius: 999px;
   background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
   cursor: pointer;
 }
 
 .m3-theme-icon {
   font-size: 18px;
-  color: var(--md-sys-color-primary);
+  color: var(--brand-sandstone);
 }
 
-/* M3 Type Scale Helpers */
+/* M3 Type Scale */
 .m3-headline-medium {
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   margin-bottom: 10px;
+}
+
+.m3-headline-accent {
+  color: var(--brand-sandstone);
 }
 
 .m3-title-large {
@@ -252,7 +281,7 @@ body {
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--md-sys-color-on-surface-variant);
-  max-width: 880px;
+  max-width: 680px;
 }
 
 .m3-body-large strong {
@@ -271,11 +300,21 @@ body {
 }
 
 .m3-overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--brand-accent);
-  margin-bottom: 6px;
+  letter-spacing: 0.12em;
+  color: var(--brand-sandstone);
+  margin-bottom: 8px;
+}
+
+.m3-overline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-copper);
 }
 
 .m3-muted {
@@ -295,39 +334,37 @@ body {
   display: block;
 }
 
-/* M3 Cards */
+/* M3 Cards with Swiss-Bauhaus Top-Edge Highlight */
 .m3-card {
-  border-radius: 24px;
+  border-radius: 20px;
   padding: 18px;
   border: 1px solid var(--md-sys-color-outline-variant);
+  position: relative;
 }
 
 .m3-card-tonal {
   background: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
+}
+
+.m3-card-tonal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-copper), var(--brand-sandstone));
+  opacity: 0.85;
 }
 
 .m3-card-elevated {
   background: var(--md-sys-color-surface-container);
 }
 
-.m3-card-primary-tonal {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  border-color: transparent;
-}
-
-.m3-card-primary-tonal .m3-body-large {
-  color: var(--md-sys-color-on-primary-container);
-  opacity: 0.92;
-}
-
-.m3-card-primary-tonal .m3-overline {
-  color: var(--md-sys-color-on-primary-container);
-  opacity: 0.85;
-}
-
 .m3-accent-border {
-  border-color: var(--brand-accent);
+  border-color: var(--brand-umber);
 }
 
 /* KPI Strip */
@@ -345,7 +382,7 @@ body {
 }
 
 .m3-kpi-icon {
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
   font-size: 20px;
 }
 
@@ -392,6 +429,7 @@ body {
   border-radius: 999px;
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
+  border: 1px solid var(--brand-umber);
   font-size: 11.5px;
   font-weight: 600;
   flex-shrink: 0;
@@ -411,7 +449,7 @@ body {
   text-align: left;
   background: var(--md-sys-color-surface-container-high);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 11px 13px;
   color: var(--md-sys-color-on-surface);
   cursor: pointer;
@@ -423,14 +461,14 @@ body {
 }
 
 .m3-scenario-item.active {
-  border-color: var(--brand-accent);
+  border-color: var(--brand-sandstone);
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
 }
 
 .m3-scenario-item.active .m3-muted {
   color: var(--md-sys-color-on-primary-container);
-  opacity: 0.84;
+  opacity: 0.8;
 }
 
 .m3-scenario-row {
@@ -450,8 +488,8 @@ body {
 }
 
 .pill-vip {
-  background: rgba(241, 79, 22, 0.2);
-  color: var(--brand-accent);
+  background: rgba(222, 151, 99, 0.2);
+  color: var(--brand-sandstone);
 }
 
 .pill-std {
@@ -501,14 +539,14 @@ body {
 .m3-stage-card {
   background: var(--md-sys-color-surface-container-high);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 12px;
   transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .m3-stage-card.active {
-  border-color: var(--brand-accent);
-  box-shadow: 0 0 0 2px rgba(241, 79, 22, 0.24);
+  border-color: var(--brand-sandstone);
+  box-shadow: 0 0 0 2px rgba(222, 151, 99, 0.22);
   transform: translateY(-2px);
 }
 
@@ -525,7 +563,7 @@ body {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
   margin-bottom: 4px;
 }
 
@@ -537,7 +575,7 @@ body {
   font-size: 18px;
 }
 
-/* Code Inspectors (Zero Ugly Scrollbars) */
+/* Code Inspectors */
 .m3-inspector-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -547,7 +585,7 @@ body {
 .m3-code-card {
   background: var(--md-sys-color-surface-container-lowest);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -564,7 +602,7 @@ body {
   font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
   font-size: 11px;
   font-weight: 600;
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
 }
 
 .m3-code-card pre {
@@ -619,10 +657,38 @@ body {
   padding: 20px;
 }
 
-/* Tab 2: Architecture */
-.m3-hero-card {
-  padding: 24px 26px;
+/* Tab 2: Swiss-Bauhaus Geometric Architecture Hero */
+.m3-bauhaus-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-low);
   margin-bottom: 14px;
+}
+
+.m3-bauhaus-copy {
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.m3-bauhaus-art {
+  position: relative;
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+  background: #0e0e0e;
+  min-height: 215px;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.m3-bauhaus-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .m3-compare-grid {
@@ -648,7 +714,7 @@ body {
 
 .m3-list li::before {
   content: "▸ ";
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
   font-weight: 700;
 }
 
@@ -661,15 +727,27 @@ body {
 .m3-layer-tile {
   background: var(--md-sys-color-surface-container-high);
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.m3-layer-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-umber), var(--brand-sandstone));
 }
 
 .m3-layer-icon {
-  color: var(--brand-accent);
+  color: var(--brand-sandstone);
   font-size: 24px;
 }
 
@@ -681,10 +759,10 @@ body {
 }
 
 .m3-media-frame {
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--md-sys-color-outline-variant);
-  background: #141414;
+  background: #0e0e0e;
 }
 
 .m3-media-frame img,
@@ -703,8 +781,14 @@ body {
   .m3-inspector-grid,
   .m3-compare-grid,
   .m3-layer-grid,
-  .m3-pipeline-track {
+  .m3-pipeline-track,
+  .m3-bauhaus-hero {
     grid-template-columns: 1fr;
+  }
+  .m3-bauhaus-art {
+    border-left: none;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    height: 180px;
   }
   .m3-arrow {
     display: none;

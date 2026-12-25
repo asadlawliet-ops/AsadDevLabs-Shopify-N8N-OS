@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AsadDevLabs — Connected Commerce OS (Material Design 3 · Shopify + MCP + n8n)</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,-25..0&display=swap" rel="stylesheet" />
@@ -15,8 +16,8 @@
     <!-- M3 Top App Bar -->
     <header class="m3-app-bar">
       <div class="m3-brand">
-        <div class="m3-brand-mark" aria-hidden="true">
-          <span class="material-symbols-rounded">hub</span>
+        <div class="m3-brand-logo">
+          <img src="./assets/logo.png" alt="AsadDevLabs logo" />
         </div>
         <div class="m3-brand-copy">
           <div class="m3-title-medium">
@@ -262,14 +263,32 @@
 
       <!-- TAB 2: WHY MCP + N8N -->
       <section class="m3-view" id="view-architecture" data-view="architecture">
-        <article class="m3-card m3-card-primary-tonal m3-hero-card">
-          <div class="m3-overline">MATERIAL 3 ARCHITECTURE BRIEF</div>
-          <h1 class="m3-headline-medium">If Your Mail+CRM Already Connects to Claude via MCP, Why Still Add n8n?</h1>
-          <p class="m3-body-large">
-            <strong>Claude + MCP is Pull (on-demand intelligence).</strong>
-            <strong>n8n is Push (24/7 autonomous execution).</strong>
-            Pairing your custom Next.js Mail+CRM MCP with an n8n nervous system gives Shopify brands deterministic 3 AM webhook reliability at $0 token spend — plus a bi-directional n8n MCP Server Trigger so Claude can audit every run in one prompt.
-          </p>
+        <article class="m3-card m3-bauhaus-hero">
+          <div class="m3-bauhaus-copy">
+            <div class="m3-overline"><span class="m3-overline-dot"></span>TECHNICAL ARCHITECTURE &amp; SPECIFICATION</div>
+            <h1 class="m3-headline-medium">If Your Mail+CRM Connects to Claude via MCP, <span class="m3-headline-accent">Why Still Add n8n?</span></h1>
+            <p class="m3-body-large">
+              <strong>Claude + MCP is Pull (on-demand intelligence).</strong>
+              <strong>n8n is Push (24/7 autonomous execution).</strong>
+              Pairing your custom Next.js Mail+CRM MCP with an n8n nervous system gives Shopify brands deterministic 3 AM webhook reliability at $0 token spend — plus a bi-directional n8n MCP Server Trigger so Claude can audit every run in one prompt.
+            </p>
+          </div>
+          <div class="m3-bauhaus-art" aria-hidden="true">
+            <svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="240" fill="#0E0E0E" />
+              <path d="M 110 0 A 145 145 0 0 0 320 132 L 320 0 Z" fill="#DE9763" />
+              <path d="M 35 125 L 155 125 A 120 120 0 0 0 35 5 Z" fill="#7E4D2D" />
+              <path d="M 35 125 L 155 125 A 120 120 0 0 1 35 240 Z" fill="#FFFBF0" />
+              <rect x="195" y="125" width="125" height="115" fill="#7E4D2D" />
+              <circle cx="195" cy="182" r="95" fill="#0E0E0E" />
+              <line x1="35" y1="0" x2="35" y2="240" stroke="#2C2B27" stroke-width="1" />
+              <line x1="0" y1="125" x2="320" y2="125" stroke="#2C2B27" stroke-width="1" />
+              <circle cx="155" cy="125" r="24" fill="#0E0E0E" />
+              <circle cx="155" cy="125" r="15" fill="#D06328" />
+              <line x1="155" y1="125" x2="108" y2="174" stroke="#0E0E0E" stroke-width="2" />
+              <circle cx="242" cy="186" r="10" fill="#DE9763" />
+            </svg>
+          </div>
         </article>
 
         <div class="m3-compare-grid">
