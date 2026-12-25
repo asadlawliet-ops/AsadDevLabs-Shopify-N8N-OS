@@ -287,12 +287,13 @@ body {
   color: var(--brand-sandstone);
 }
 
-/* M3 Type Scale */
+/* M3 Type Scale (Outfit Bold/ExtraBold strictly for headings; Roboto for body) */
 .m3-headline-medium {
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-family: "Outfit", "Roboto", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
   margin-bottom: 10px;
 }
 
@@ -301,15 +302,17 @@ body {
 }
 
 .m3-title-large {
-  font-size: 19px;
-  font-weight: 600;
+  font-family: "Outfit", "Roboto", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .m3-title-medium {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.005em;
+  font-family: "Outfit", "Roboto", system-ui, sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .m3-title-small {
@@ -414,8 +417,9 @@ body {
 }
 
 .m3-display-num {
-  font-size: 26px;
-  font-weight: 700;
+  font-family: "Outfit", "Roboto", system-ui, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   margin: 5px 0 2px;
 }
