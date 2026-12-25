@@ -7,8 +7,7 @@ const SCENARIOS = {
     country: 'United States',
     orderTotal: 420,
     tier: 'VIP_WHALE',
-    tierClass: 'tier-vip',
-    scoreReason: 'LTV/VIP threshold met ($420.00, 4 repeat orders)',
+    pillClass: 'pill-vip',
     enrichment: 'B2B domain maison-voss.example.com queued for Apify enrichment',
     campaignAction: 'ENROLL_VIP_CONCIERGE_AND_FOUNDER_DRAFT',
     mcpTool: 'upsert_and_enrich_crm_leads + enroll_and_send_campaign_leads + send_or_draft_email',
@@ -23,8 +22,7 @@ const SCENARIOS = {
     country: 'United Kingdom',
     orderTotal: 78,
     tier: 'STANDARD_BUYER',
-    tierClass: 'tier-standard',
-    scoreReason: 'Verified paid Shopify order eligible for post-purchase care sequence',
+    pillClass: 'pill-std',
     enrichment: 'Direct D2C consumer profile (United Kingdom)',
     campaignAction: 'ENROLL_POST_PURCHASE_CARE_SEQUENCE',
     mcpTool: 'upsert_and_enrich_crm_leads + enroll_and_send_campaign_leads',
@@ -39,9 +37,8 @@ const SCENARIOS = {
     country: 'Canada',
     orderTotal: 680,
     tier: 'HIGH_RISK_REVIEW',
-    tierClass: 'tier-risk',
-    scoreReason: 'High-value first order ($680) with US billing / CA shipping mismatch',
-    enrichment: 'Held from automated outreach · Ops review draft created',
+    pillClass: 'pill-risk',
+    enrichment: 'Held from automated outreach · Ops alert draft created',
     campaignAction: 'HOLD_OUTREACH_AND_ESCALATE_OPS',
     mcpTool: 'upsert_and_enrich_crm_leads + send_or_draft_email(ops_alert)',
     database: 'Shopify Risk Queue',
@@ -55,8 +52,7 @@ const SCENARIOS = {
     country: 'United States',
     orderTotal: 0,
     tier: 'FALLBACK_MANUAL_AUDIT',
-    tierClass: 'tier-fallback',
-    scoreReason: 'Missing customer email & $0.00 POS draft — safely routed to fallback',
+    pillClass: 'pill-warn',
     enrichment: 'Zero silent drop guarantee · Queued for manual audit',
     campaignAction: 'QUEUE_MANUAL_AUDIT',
     mcpTool: 'manual_audit_queue',
@@ -90,7 +86,10 @@ const el = {
   ledgerCount: document.getElementById('ledgerCount'),
   replayBtn: document.getElementById('replayBtn'),
   resetBtn: document.getElementById('resetBtn'),
-  themeToggle: document.getElementById('themeToggle'),
+  mainTabs: document.getElementById('mainTabs'),
+  themeSwitch: document.getElementById('themeSwitch'),
+  themeIcon: document.getElementById('themeIcon'),
+  themeLabel: document.getElementById('themeLabel'),
 };
 
 const stageCards = {
@@ -116,10 +115,10 @@ function renderLedger() {
 
   if (state.ledger.length === 0) {
     const tr = document.createElement('tr');
-    tr.className = 'empty-row';
+    tr.className = 'm3-empty-row';
     const td = document.createElement('td');
     td.colSpan = 7;
-    td.textContent = 'No events recorded yet — click a Shopify webhook scenario above to watch n8n write an immutable audit row.';
+    td.textContent = 'No events recorded yet — click any Shopify webhook card above to populate the audit ledger.';
     tr.appendChild(td);
     el.ledgerBody.appendChild(tr);
     return;
@@ -127,14 +126,12 @@ function renderLedger() {
 
   for (const row of state.ledger) {
     const tr = document.createElement('tr');
-
     const cells = [
       { text: `#${row.rowId}`, cls: 'num' },
       { text: row.orderNumber, cls: 'num' },
       { text: `${row.customerName} (${row.customerEmail})`, cls: '' },
       { text: `$${row.orderTotal.toFixed(2)}`, cls: 'num' },
     ];
-
     for (const c of cells) {
       const td = document.createElement('td');
       if (c.cls) td.className = c.cls;
@@ -144,7 +141,7 @@ function renderLedger() {
 
     const tierTd = document.createElement('td');
     const pill = document.createElement('span');
-    pill.className = `pill-tier ${row.tierClass}`;
+    pill.className = `m3-pill ${row.pillClass}`;
     pill.textContent = row.tier;
     tierTd.appendChild(pill);
     tr.appendChild(tierTd);
@@ -170,24 +167,22 @@ async function runScenario(key) {
   state.lastKey = key;
   el.replayBtn.disabled = false;
 
-  document.querySelectorAll('.scenario-btn').forEach((btn) => {
+  document.querySelectorAll('.m3-scenario-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.scenario === key);
   });
 
   resetStages();
   el.traceStatus.textContent = `Processing ${sc.orderNumber}...`;
 
-  // Stage 1: Verify & Score
   stageCards.verify.classList.add('active');
   el.stageVerify.textContent = `HMAC-SHA256 verified · ${sc.tier} ($${sc.orderTotal.toFixed(2)})`;
-  await sleep(160);
+  await sleep(150);
   stageCards.verify.classList.remove('active');
   stageCards.verify.classList.add('done');
 
-  // Stage 2: Dedup
   stageCards.dedup.classList.add('active');
   const existingRowId = state.seenEvents.get(sc.eventId);
-  await sleep(160);
+  await sleep(150);
   stageCards.dedup.classList.remove('active');
   stageCards.dedup.classList.add('done');
 
@@ -232,9 +227,8 @@ async function runScenario(key) {
     return;
   }
 
-  el.stageDedup.textContent = `Fresh event (${sc.eventId}) · ${sc.enrichment}`;
+  el.stageDedup.textContent = `Fresh event · ${sc.enrichment}`;
 
-  // Stage 3: Route & MCP JSON-RPC
   stageCards.route.classList.add('active');
   el.stageRoute.textContent = `${sc.tier} → ${sc.campaignAction}`;
   const rpcPayload = {
@@ -260,11 +254,10 @@ async function runScenario(key) {
   };
   el.mcpToolTag.textContent = sc.tier === 'FALLBACK_MANUAL_AUDIT' ? 'audit/queue' : 'POST /api/mcp';
   el.mcpPayloadOut.textContent = JSON.stringify(rpcPayload, null, 2);
-  await sleep(180);
+  await sleep(170);
   stageCards.route.classList.remove('active');
   stageCards.route.classList.add('done');
 
-  // Stage 4: Write Audit & Respond
   stageCards.audit.classList.add('active');
   const rowId = state.ledger.length + 1;
   state.seenEvents.set(sc.eventId, rowId);
@@ -276,7 +269,7 @@ async function runScenario(key) {
     customerEmail: sc.customerEmail,
     orderTotal: sc.orderTotal,
     tier: sc.tier,
-    tierClass: sc.tierClass,
+    pillClass: sc.pillClass,
     status: 'SIMULATED_MCP_OK',
     campaignAction: sc.campaignAction,
   });
@@ -303,7 +296,7 @@ async function runScenario(key) {
     2,
   );
 
-  await sleep(140);
+  await sleep(130);
   stageCards.audit.classList.remove('active');
   stageCards.audit.classList.add('done');
   el.traceStatus.textContent = `Synced ${sc.orderNumber} (${sc.tier})`;
@@ -311,7 +304,7 @@ async function runScenario(key) {
   state.busy = false;
 }
 
-document.querySelectorAll('.scenario-btn').forEach((btn) => {
+document.querySelectorAll('.m3-scenario-item').forEach((btn) => {
   btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
 });
 
@@ -334,25 +327,23 @@ el.resetBtn.addEventListener('click', () => {
   renderLedger();
 });
 
-document.querySelectorAll('.tab').forEach((tabBtn) => {
-  tabBtn.addEventListener('click', () => {
-    const target = tabBtn.dataset.tab;
-    document.querySelectorAll('.tab').forEach((t) => {
-      const on = t.dataset.tab === target;
-      t.classList.toggle('active', on);
-      t.setAttribute('aria-selected', String(on));
-    });
-    document.querySelectorAll('.view').forEach((v) => {
-      v.classList.toggle('active', v.dataset.view === target);
-    });
+const TAB_KEYS = ['simulator', 'architecture', 'blueprints'];
+el.mainTabs.addEventListener('change', (ev) => {
+  const idx = ev.target.activeTabIndex;
+  const target = TAB_KEYS[idx] || 'simulator';
+  document.querySelectorAll('.m3-view').forEach((v) => {
+    v.classList.toggle('active', v.dataset.view === target);
   });
 });
 
-el.themeToggle.addEventListener('click', () => {
-  const html = document.documentElement;
-  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', next);
-  el.themeToggle.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+function applyTheme(isLight) {
+  document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  el.themeIcon.textContent = isLight ? 'light_mode' : 'dark_mode';
+  el.themeLabel.textContent = isLight ? 'Light' : 'Dark';
+}
+
+el.themeSwitch.addEventListener('change', () => {
+  applyTheme(Boolean(el.themeSwitch.selected));
 });
 
 renderLedger();

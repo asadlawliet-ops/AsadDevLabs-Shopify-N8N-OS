@@ -2,38 +2,47 @@
 
 # AsadDevLabs — Connected Commerce OS (Shopify + Mail/CRM + MCP + n8n)
 
-**Event-driven n8n v2 automation architecture connecting Shopify OS 2.0 storefronts, custom Next.js Mail+CRM apps via Streamable HTTP MCP, Apify enrichment, and Claude AI — with idempotency, 4-way buyer routing, and dead-letter error recovery.**
+**Event-driven n8n v2 automation architecture connecting Shopify OS 2.0 storefronts, custom Next.js Mail+CRM apps via Streamable HTTP MCP, Apify enrichment, and Claude AI — paired with an official Google Material Design 3 interactive simulator.**
 
 Built and maintained by **[AsadDevLabs](https://www.asaddevlabs.site/)** · MIT License
 
 ![n8n](https://img.shields.io/badge/n8n-v2.49.9-F14F16)
 ![Shopify OS 2.0](https://img.shields.io/badge/Shopify-OS%202.0%20Webhooks-141414)
 ![MCP](https://img.shields.io/badge/Protocol-MCP%20JSON--RPC%202.0-F14F16)
+![Material Design 3](https://img.shields.io/badge/UI-Material%20Design%203-141414)
 ![License](https://img.shields.io/badge/license-MIT-141414)
 
-**[Live Interactive Simulator →](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** · **[AsadDevLabs](https://www.asaddevlabs.site/)**
+**[Live Interactive Material 3 Simulator →](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** · **[AsadDevLabs](https://www.asaddevlabs.site/)**
 
 </div>
 
 <br/>
 
-### Live Interaction Preview
+### Live Interaction Preview (Google Material Design 3 Showcase)
 
-![Interactive walkthrough](preview/demo.gif)
+![Interactive Material Design 3 walkthrough](preview/demo.gif)
 
-> **Try it live:** Open the **[Interactive GitHub Pages Simulator](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** (Dark & Light presets) or import the 3 `.json` workflows into any local, Docker, or Cloud n8n instance and run `node scripts/simulate-webhooks.mjs`.
+> **Try it live:** Open the **[Interactive GitHub Pages Simulator](https://asadlawliet-ops.github.io/AsadDevLabs-Shopify-MCP-n8n-OS/)** built with Google's official `@material/web` v2.5.0 Web Components & M3 tonal tokens seeded from `#F14F16` (Dark & Light schemes), or import the 3 `.json` workflows into any local, Docker, or Cloud n8n instance and run `node scripts/simulate-webhooks.mjs`.
 
 ---
 
-## Visual Gallery
+## Authentic Live n8n Studio Captures
 
-| Hero Pipeline Canvas (20 Nodes · 5 Visual Stage Groups) | Bi-Directional Claude MCP Playbooks (`MCP Server Trigger`) |
-| :---: | :---: |
-| ![Shopify to Mail-CRM MCP Pipeline](preview/n8n-canvas-pipeline.png) | ![Claude MCP Playbook Server](preview/n8n-mcp-playbooks.png) |
+### 1. Hero Pipeline — 20 Nodes · 5 Expanded Visual Stage Groups (Live n8n Studio)
 
-| Interactive Simulator — Dark Obsidian | Interactive Simulator — Light Editorial |
+![Original n8n Studio capture of Shopify to Mail/CRM MCP Ops Pipeline](preview/n8n-canvas-pipeline.jpg)
+
+### 2. Bi-Directional MCP Server Trigger & Live Error Guardian Execution
+
+| Claude MCP Commerce Playbooks (`MCP Server Trigger`) | Global Ops Error Guardian (Live n8n Execution) |
 | :---: | :---: |
-| ![Simulator Dark Mode](preview/simulator-dark.png) | ![Simulator Light Mode](preview/simulator-light.png) |
+| ![Original n8n Studio capture of Claude MCP Commerce Playbooks](preview/n8n-mcp-playbooks.png) | ![Live execution of Global Ops Error Guardian in n8n Studio](preview/n8n-error-guardian-live.gif) |
+
+### 3. Material Design 3 Interactive Simulator — Dark & Light Schemes
+
+| Material Design 3 — Dark Scheme (`#F14F16` Seed) | Material Design 3 — Light Scheme (`#F14F16` Seed) |
+| :---: | :---: |
+| ![Material 3 Simulator Dark Mode](preview/simulator-dark.png) | ![Material 3 Simulator Light Mode](preview/simulator-light.png) |
 
 ---
 
@@ -43,7 +52,7 @@ A common question from modern Shopify founders and engineering teams: *"If our c
 
 - **Claude + MCP is the Pull Layer (on-demand intelligence):** Great when a human opens chat to ask questions, audit VIP threads, or draft bespoke founder replies — but it does not wake up at 3:14 AM when a Shopify webhook fires.
 - **n8n is the Push Layer (24/7 autonomous nervous system):** Handles real-time `orders/paid` webhooks, HMAC-SHA256 verification, SQLite/Data Table idempotency deduplication, LTV/risk math at **`$0` LLM token cost**, retries with backoff, and dead-letter incident capture.
-- **Bi-Directional Closed Loop:** n8n's native **MCP Server Trigger** (`workflows/02-claude-mcp-commerce-playbooks.json`) exposes audited ledger queries and dead-letter incident inspection *back* to Claude — so AI copilots inspect clean, verified operational state without hallucinating raw API chains.
+- **Bi-Directional Closed Loop:** n8n's native **MCP Server Trigger** (`workflows/02-claude-mcp-commerce-playbooks.json`) exposes audited ledger queries and dead-letter incident inspection *back* to Claude — complementing a custom Mail+CRM MCP server so AI copilots inspect clean, verified operational state without hallucinating raw API chains.
 
 ---
 
@@ -104,14 +113,17 @@ AsadDevLabs-Shopify-MCP-n8n-OS/
 │       ├── 03-high-risk-order.json
 │       └── 04-fallback-audit-order.json
 ├── demo/
+│   ├── vendor/material-web.bundle.mjs
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
 ├── preview/
 │   ├── demo.gif
-│   ├── n8n-canvas-pipeline.png
+│   ├── n8n-canvas-pipeline.jpg
 │   ├── n8n-mcp-playbooks.png
 │   ├── n8n-error-guardian.png
+│   ├── n8n-error-guardian-live.gif
+│   ├── n8n-error-guardian-live.mp4
 │   ├── simulator-dark.png
 │   ├── simulator-light.png
 │   └── why-mcp-n8n.png
